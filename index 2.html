@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090914">
+  <title>KALYX — Le monde des défis</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090914; --panel:#17152a; --purple:#a855f7; --pink:#d946ef; --muted:#b9b2ca; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:#fff; font-family:Arial, sans-serif; background:radial-gradient(circle at 50% 0%, #29134a 0, var(--bg) 48%); }
+    header { text-align:center; padding:34px 16px 25px; border-bottom:1px solid #63359a; }
+    .logo { margin:0; color:#c084fc; font-size:clamp(2.6rem, 12vw, 4.5rem); letter-spacing:.18em; text-shadow:0 0 25px #9333ea; }
+    header p { color:var(--muted); letter-spacing:.22em; font-size:.8rem; }
+    main { width:min(760px, 100%); margin:auto; padding:28px 16px 60px; }
+    .intro { text-align:center; margin-bottom:26px; }
+    h2 { color:#d8b4fe; }
+    .intro p, .muted { color:var(--muted); line-height:1.55; }
+    .card { background:linear-gradient(145deg, #201a38, var(--panel)); border:1px solid #7942ad; border-radius:20px; padding:22px; margin:18px 0; box-shadow:0 12px 35px #0005; }
+    .level { display:inline-block; padding:6px 11px; border-radius:99px; background:#45206a; color:#e9d5ff; font-size:.8rem; }
+    .question { font-size:1.1rem; line-height:1.55; }
+    input { width:100%; max-width:360px; display:block; margin:16px auto 12px; padding:14px; border:1px solid #8150a8; border-radius:11px; background:#0d0b18; color:white; font-size:1rem; }
+    button { border:0; border-radius:11px; padding:13px 20px; color:white; background:linear-gradient(100deg, #9333ea, #c026d3); font-weight:bold; font-size:1rem; cursor:pointer; }
+    button:focus-visible, input:focus-visible { outline:3px solid #e9d5ff; outline-offset:3px; }
+    button:disabled { opacity:.55; cursor:default; }
+    #feedback { min-height:28px; font-weight:bold; margin-bottom:0; }
+    .stats { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:#e9d5ff; }
+    footer { text-align:center; color:#9188a5; padding:20px; font-size:.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="logo">KALYX</h1>
+    <p>LE MONDE DES DÉFIS</p>
+  </header>
+  <main>
+    <section class="intro">
+      <h2>Prêt à relever le défi ?</h2>
+      <p>Résous les énigmes, gagne des points et progresse niveau après niveau.</p>
+    </section>
+
+    <section class="card" aria-labelledby="challenge-title">
+      <div class="stats"><span class="level" id="level-label">NIVEAU 1 / 3</span><span id="score">⭐ 0 point</span></div>
+      <h2 id="challenge-title">Le premier défi</h2>
+      <p class="question" id="question">Je suis un nombre. Si tu me multiplies par 2, tu obtiens 10. Qui suis-je ?</p>
+      <form id="answer-form">
+        <label for="answer" class="muted">Ta réponse</label>
+        <input id="answer" type="text" inputmode="numeric" autocomplete="off" placeholder="Écris ta réponse ici">
+        <button id="submit" type="submit">Valider ma réponse</button>
+      </form>
+      <p id="feedback" role="status" aria-live="polite"></p>
+      <button id="next" type="button" hidden>Défi suivant →</button>
+    </section>
+
+    <section class="card">
+      <h2>🏆 Ton objectif</h2>
+      <p class="muted">Réussis les 3 défis pour terminer cette première aventure KALYX. Bonne chance !</p>
+    </section>
+  </main>
+  <footer>© KALYX — Une aventure commence ici.</footer>
+
+  <script>
+    const challenges = [
+      { title: "Le premier défi", question: "Je suis un nombre. Si tu me multiplies par 2, tu obtiens 10. Qui suis-je ?", answer: "5" },
+      { title: "Le défi logique", question: "Combien de côtés possède un hexagone ?", answer: "6" },
+      { title: "Le défi final", question: "Quel nombre vient ensuite : 2, 4, 6, 8, ... ?", answer: "10" }
+    ];
+    let current = 0;
+    let points = 0;
+    const form = document.getElementById("answer-form");
+    const input = document.getElementById("answer");
+    const feedback = document.getElementById("feedback");
+    const next = document.getElementById("next");
+
+    function showChallenge() {
+      const item = challenges[current];
+      document.getElementById("level-label").textContent = `NIVEAU ${current + 1} / ${challenges.length}`;
+      document.getElementById("challenge-title").textContent = item.title;
+      document.getElementById("question").textContent = item.question;
+      document.getElementById("score").textContent = `⭐ ${points} point${points > 1 ? "s" : ""}`;
+      input.value = "";
+      input.disabled = false;
+      document.getElementById("submit").disabled = false;
+      feedback.textContent = "";
+      next.hidden = true;
+      input.focus();
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (input.value.trim().toLowerCase() === challenges[current].answer) {
+        points += 10;
+        document.getElementById("score").textContent = `⭐ ${points} points`;
+        feedback.textContent = "🎉 Bravo ! Bonne réponse, tu as gagné 10 points.";
+        input.disabled = true;
+        document.getElementById("submit").disabled = true;
+        next.textContent = current === challenges.length - 1 ? "Voir mon résultat" : "Défi suivant →";
+        next.hidden = false;
+      } else {
+        feedback.textContent = "❌ Pas tout à fait. Réessaie !";
+      }
+    });
+
+    next.addEventListener("click", () => {
+      if (current < challenges.length - 1) {
+        current++;
+        showChallenge();
+      } else {
+        document.getElementById("challenge-title").textContent = "Aventure terminée !";
+        document.getElementById("question").textContent = `Félicitations ! Tu as obtenu ${points} points sur 30.`;
+        feedback.textContent = "🏆 Tu as terminé la première aventure KALYX !";
+        form.hidden = true;
+        next.hidden = true;
+        document.getElementById("level-label").textContent = "TERMINÉ";
+      }
+    });
+  </script>
+</body>
+</html>
